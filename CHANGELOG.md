@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.1 — 2026-12-28
+
+- The two logos have the size Home Assistant asks for (256 pixels high). Nothing else changes.
+
 ## 1.0.0 — 2026-12-28
 
 First public version.
