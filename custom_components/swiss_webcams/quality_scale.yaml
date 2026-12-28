@@ -1,0 +1,98 @@
+rules:
+  # Bronze
+  action-setup:
+    status: exempt
+    comment: The integration has no actions.
+  appropriate-polling:
+    status: done
+    comment: The list of cameras is read twice a day. A picture is read only when somebody looks at the camera, at most once per new picture.
+  brands: done
+  common-modules:
+    status: done
+    comment: api.py holds the requests, coordinator.py the list of cameras.
+  config-flow: done
+  config-flow-test-coverage: done
+  dependency-transparency:
+    status: done
+    comment: No requirements beyond Home Assistant's own aiohttp.
+  docs-actions:
+    status: exempt
+    comment: No actions.
+  docs-high-level-description: done
+  docs-installation-instructions: done
+  docs-removal-instructions: done
+  entity-event-setup: done
+  entity-unique-id: done
+  has-entity-name: done
+  runtime-data: done
+  test-before-configure: done
+  test-before-setup: done
+  unique-config-entry: done
+
+  # Silver
+  action-exceptions:
+    status: exempt
+    comment: No actions.
+  config-entry-unloading: done
+  docs-configuration-parameters:
+    status: exempt
+    comment: No options; everything is chosen at setup and changed with Reconfigure.
+  docs-installation-parameters: done
+  entity-unavailable: done
+  integration-owner: done
+  log-when-unavailable: done
+  parallel-updates: done
+  reauthentication-flow:
+    status: exempt
+    comment: The pictures need no credentials.
+  test-coverage:
+    status: done
+    comment: Above 95 % of statements and branches; the test workflow fails below that.
+
+  # Gold
+  devices: done
+  diagnostics: done
+  discovery:
+    status: exempt
+    comment: A web service, nothing on the network to discover.
+  discovery-update-info:
+    status: exempt
+    comment: No discovery.
+  docs-data-update: done
+  docs-examples: done
+  docs-known-limitations: done
+  docs-supported-devices:
+    status: exempt
+    comment: No devices; the README lists the weather cameras.
+  docs-supported-functions: done
+  docs-troubleshooting: done
+  docs-use-cases: done
+  dynamic-devices:
+    status: done
+    comment: A selected camera that comes back to the list of MeteoSwiss gets its entity with the next update.
+  entity-category:
+    status: exempt
+    comment: One camera entity per device, none of them diagnostic.
+  entity-device-class:
+    status: exempt
+    comment: Cameras have no device class.
+  entity-disabled-by-default:
+    status: exempt
+    comment: Only cameras the user picked get an entity.
+  entity-translations:
+    status: exempt
+    comment: The camera is the main feature of its device and carries the name of the device.
+  exception-translations: done
+  icon-translations: done
+  reconfiguration-flow: done
+  repair-issues: done
+  stale-devices: done
+
+  # Platinum
+  async-dependency:
+    status: exempt
+    comment: No dependency.
+  inject-websession: done
+  strict-typing:
+    status: done
+    comment: mypy in strict mode over the whole integration on every push (the Types workflow).

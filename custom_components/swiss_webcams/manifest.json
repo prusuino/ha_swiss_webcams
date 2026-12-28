@@ -1,0 +1,15 @@
+{
+  "domain": "swiss_webcams",
+  "name": "Swiss Webcams",
+  "categories": ["security_safety.cameras"],
+  "codeowners": ["@prusuino"],
+  "config_flow": true,
+  "dependencies": ["http"],
+  "documentation": "https://github.com/prusuino/ha_swiss_webcams",
+  "integration_type": "service",
+  "iot_class": "cloud_polling",
+  "issue_tracker": "https://github.com/prusuino/ha_swiss_webcams/issues",
+  "quality_scale": "platinum",
+  "requirements": [],
+  "version": "1.0.0"
+}

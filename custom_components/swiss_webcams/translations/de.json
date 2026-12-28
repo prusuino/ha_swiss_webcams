@@ -1,0 +1,77 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Webcams hinzufügen",
+        "description": "MeteoSchweiz veröffentlicht die Bilder ihrer Wetterkameras als offene Daten. Jede andere Webcam lässt sich über die Adresse ihres Bilds hinzufügen.",
+        "menu_options": {
+          "weather": "Wetterkameras von MeteoSchweiz",
+          "image": "Eigene Webcam (Adresse des Bilds)"
+        }
+      },
+      "weather": {
+        "title": "Wetterkameras von MeteoSchweiz",
+        "description": "Wähle eine oder mehrere Kameras. Die nächste zu deinem Zuhause steht zuoberst. Alle zehn Minuten entsteht ein neues Bild.",
+        "data": {
+          "stations": "Kameras"
+        },
+        "data_description": {
+          "stations": "Die Entfernung gilt ab dem Zuhause in Home Assistant. Sie wird auf deinem System berechnet und nirgends hin gesendet."
+        }
+      },
+      "image": {
+        "title": "Eigene Webcam",
+        "description": "Gib die Adresse eines Bilds ein, das regelmässig erneuert wird. Bitte beachte die Bedingungen des Besitzers: Ob du das Bild verwenden darfst, ist zwischen dir und ihm zu klären.",
+        "data": {
+          "url": "Adresse des Bilds",
+          "name": "Name",
+          "view": "Art des Bilds",
+          "interval": "Neues Bild alle",
+          "attribution": "Quelle (optional)"
+        },
+        "data_description": {
+          "url": "Sie muss direkt zum Bild führen (JPEG, PNG, GIF oder WebP), nicht zu einer Webseite oder einem Video.",
+          "name": "Name der Kamera in Home Assistant.",
+          "view": "Bestimmt, wie die Karte es zeigt: ganz, oder als Panorama zum Ziehen.",
+          "interval": "Wie oft der Besitzer ein neues Bild veröffentlicht. Öfter wird nicht nachgefragt.",
+          "attribution": "Steht beim Bild, zum Beispiel der Name des Besitzers."
+        }
+      }
+    },
+    "error": {
+      "no_camera": "Wähle mindestens eine Kamera.",
+      "no_name": "Gib einen Namen ein.",
+      "invalid_url": "Das ist keine gültige Web-Adresse.",
+      "not_an_image": "Die Adresse antwortet, aber nicht mit einem Bild.",
+      "cannot_connect": "Das Bild konnte nicht gelesen werden. Prüfe die Adresse."
+    },
+    "abort": {
+      "already_configured": "Das ist schon eingerichtet. Ändern kannst du es am Eintrag über Neu konfigurieren.",
+      "reconfigure_successful": "Die Änderung ist gespeichert.",
+      "cannot_connect": "Die Liste der Wetterkameras konnte nicht gelesen werden. Bitte versuche es später nochmals."
+    }
+  },
+  "selector": {
+    "view": {
+      "options": {
+        "image": "Normales Bild",
+        "panorama": "Panorama",
+        "panorama_360": "360°-Panorama"
+      }
+    }
+  },
+  "exceptions": {
+    "list_unreachable": {
+      "message": "Die Liste der Wetterkameras ist nicht lesbar: {error}"
+    },
+    "camera_unreachable": {
+      "message": "Das Bild ist nicht lesbar: {error}"
+    }
+  },
+  "issues": {
+    "station_gone": {
+      "title": "Die Wetterkamera {station} gibt es nicht mehr",
+      "description": "MeteoSchweiz führt die Wetterkamera {station} nicht mehr auf. Bleibt sie weg, öffne Einstellungen → Geräte & Dienste → Swiss Webcams, wähle Neu konfigurieren und entferne sie aus der Auswahl. Kommt die Kamera zurück, verschwindet dieser Hinweis von selbst."
+    }
+  }
+}

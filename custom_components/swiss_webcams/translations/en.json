@@ -1,0 +1,77 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Add webcams",
+        "description": "MeteoSwiss publishes the pictures of its weather cameras as open data. Any other webcam can be added with the address of its picture.",
+        "menu_options": {
+          "weather": "Weather cameras of MeteoSwiss",
+          "image": "Webcam of your own (address of the picture)"
+        }
+      },
+      "weather": {
+        "title": "Weather cameras of MeteoSwiss",
+        "description": "Pick one or more cameras. The nearest to your home comes first. A new picture is taken every ten minutes.",
+        "data": {
+          "stations": "Cameras"
+        },
+        "data_description": {
+          "stations": "The distance is measured from the home location in Home Assistant. It is worked out on your system and sent nowhere."
+        }
+      },
+      "image": {
+        "title": "Webcam of your own",
+        "description": "Enter the address of a picture that is renewed regularly. Please respect the terms of the webcam's owner: whether you may use the picture is between you and them.",
+        "data": {
+          "url": "Address of the picture",
+          "name": "Name",
+          "view": "Kind of picture",
+          "interval": "New picture every",
+          "attribution": "Source (optional)"
+        },
+        "data_description": {
+          "url": "It must lead to the picture itself (JPEG, PNG, GIF or WebP), not to a web page or a video stream.",
+          "name": "Name of the camera in Home Assistant.",
+          "view": "Decides how the card shows it: whole, or as a panorama to drag.",
+          "interval": "How often the owner publishes a new picture. It is not asked for more often than that.",
+          "attribution": "Shown with the picture, for example the name of the owner."
+        }
+      }
+    },
+    "error": {
+      "no_camera": "Pick at least one camera.",
+      "no_name": "Enter a name.",
+      "invalid_url": "This is not a valid web address.",
+      "not_an_image": "The address answers, but not with a picture.",
+      "cannot_connect": "The picture could not be read. Check the address."
+    },
+    "abort": {
+      "already_configured": "This is already set up. Use Reconfigure on the entry to change it.",
+      "reconfigure_successful": "The change has been saved.",
+      "cannot_connect": "The list of weather cameras could not be read. Please try again later."
+    }
+  },
+  "selector": {
+    "view": {
+      "options": {
+        "image": "Ordinary picture",
+        "panorama": "Panorama",
+        "panorama_360": "360° panorama"
+      }
+    }
+  },
+  "exceptions": {
+    "list_unreachable": {
+      "message": "The list of weather cameras cannot be read: {error}"
+    },
+    "camera_unreachable": {
+      "message": "The picture cannot be read: {error}"
+    }
+  },
+  "issues": {
+    "station_gone": {
+      "title": "The weather camera {station} is gone",
+      "description": "MeteoSwiss no longer lists the weather camera {station}. If it stays away, open Settings → Devices & services → Swiss Webcams, choose Reconfigure and remove it from the selection. The notice goes away on its own if the camera comes back."
+    }
+  }
+}

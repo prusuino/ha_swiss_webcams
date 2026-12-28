@@ -1,0 +1,77 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Aggiungere webcam",
+        "description": "MeteoSvizzera pubblica le immagini delle sue camere meteo come dati aperti. Qualsiasi altra webcam può essere aggiunta con l'indirizzo della sua immagine.",
+        "menu_options": {
+          "weather": "Camere meteo di MeteoSvizzera",
+          "image": "Una webcam propria (indirizzo dell'immagine)"
+        }
+      },
+      "weather": {
+        "title": "Camere meteo di MeteoSvizzera",
+        "description": "Scegli una o più camere. La più vicina a casa è in cima. Ogni dieci minuti viene scattata una nuova immagine.",
+        "data": {
+          "stations": "Camere"
+        },
+        "data_description": {
+          "stations": "La distanza è misurata dalla casa definita in Home Assistant. È calcolata sul tuo sistema e non viene inviata da nessuna parte."
+        }
+      },
+      "image": {
+        "title": "Una webcam propria",
+        "description": "Inserisci l'indirizzo di un'immagine rinnovata regolarmente. Rispetta le condizioni del proprietario: se puoi usare l'immagine è una questione tra te e lui.",
+        "data": {
+          "url": "Indirizzo dell'immagine",
+          "name": "Nome",
+          "view": "Tipo di immagine",
+          "interval": "Nuova immagine ogni",
+          "attribution": "Fonte (facoltativo)"
+        },
+        "data_description": {
+          "url": "Deve portare direttamente all'immagine (JPEG, PNG, GIF o WebP), non a una pagina web o a un flusso video.",
+          "name": "Nome della camera in Home Assistant.",
+          "view": "Stabilisce come la scheda la mostra: intera, oppure come panorama da trascinare.",
+          "interval": "Ogni quanto il proprietario pubblica una nuova immagine. Non viene richiesta più spesso.",
+          "attribution": "Mostrata con l'immagine, per esempio il nome del proprietario."
+        }
+      }
+    },
+    "error": {
+      "no_camera": "Scegli almeno una camera.",
+      "no_name": "Inserisci un nome.",
+      "invalid_url": "Questo non è un indirizzo web valido.",
+      "not_an_image": "L'indirizzo risponde, ma non con un'immagine.",
+      "cannot_connect": "Impossibile leggere l'immagine. Controlla l'indirizzo."
+    },
+    "abort": {
+      "already_configured": "È già configurato. Usa Riconfigura sulla voce per modificarlo.",
+      "reconfigure_successful": "La modifica è stata salvata.",
+      "cannot_connect": "Impossibile leggere l'elenco delle camere meteo. Riprova più tardi."
+    }
+  },
+  "selector": {
+    "view": {
+      "options": {
+        "image": "Immagine normale",
+        "panorama": "Panorama",
+        "panorama_360": "Panorama a 360°"
+      }
+    }
+  },
+  "exceptions": {
+    "list_unreachable": {
+      "message": "L'elenco delle camere meteo non è leggibile: {error}"
+    },
+    "camera_unreachable": {
+      "message": "L'immagine non è leggibile: {error}"
+    }
+  },
+  "issues": {
+    "station_gone": {
+      "title": "La camera meteo {station} non esiste più",
+      "description": "MeteoSvizzera non elenca più la camera meteo {station}. Se non torna, apri Impostazioni → Dispositivi e servizi → Swiss Webcams, scegli Riconfigura e rimuovila dalla selezione. L'avviso scompare da solo se la camera torna."
+    }
+  }
+}

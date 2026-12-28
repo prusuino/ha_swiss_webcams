@@ -1,0 +1,77 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Ajouter des webcams",
+        "description": "MétéoSuisse publie les images de ses caméras météo en données ouvertes. Toute autre webcam peut être ajoutée avec l'adresse de son image.",
+        "menu_options": {
+          "weather": "Caméras météo de MétéoSuisse",
+          "image": "Votre propre webcam (adresse de l'image)"
+        }
+      },
+      "weather": {
+        "title": "Caméras météo de MétéoSuisse",
+        "description": "Choisissez une ou plusieurs caméras. La plus proche de votre domicile est en tête. Une nouvelle image est prise toutes les dix minutes.",
+        "data": {
+          "stations": "Caméras"
+        },
+        "data_description": {
+          "stations": "La distance est mesurée depuis le domicile défini dans Home Assistant. Elle est calculée sur votre système et n'est envoyée nulle part."
+        }
+      },
+      "image": {
+        "title": "Votre propre webcam",
+        "description": "Saisissez l'adresse d'une image renouvelée régulièrement. Respectez les conditions du propriétaire : le droit d'utiliser l'image se règle entre vous et lui.",
+        "data": {
+          "url": "Adresse de l'image",
+          "name": "Nom",
+          "view": "Type d'image",
+          "interval": "Nouvelle image toutes les",
+          "attribution": "Source (facultatif)"
+        },
+        "data_description": {
+          "url": "Elle doit mener à l'image elle-même (JPEG, PNG, GIF ou WebP), pas à une page web ni à un flux vidéo.",
+          "name": "Nom de la caméra dans Home Assistant.",
+          "view": "Détermine l'affichage dans la carte : entière, ou en panorama à faire glisser.",
+          "interval": "Fréquence à laquelle le propriétaire publie une nouvelle image. Elle n'est pas demandée plus souvent.",
+          "attribution": "Affichée avec l'image, par exemple le nom du propriétaire."
+        }
+      }
+    },
+    "error": {
+      "no_camera": "Choisissez au moins une caméra.",
+      "no_name": "Saisissez un nom.",
+      "invalid_url": "Ce n'est pas une adresse web valide.",
+      "not_an_image": "L'adresse répond, mais pas avec une image.",
+      "cannot_connect": "L'image n'a pas pu être lue. Vérifiez l'adresse."
+    },
+    "abort": {
+      "already_configured": "C'est déjà configuré. Utilisez Reconfigurer sur l'entrée pour le modifier.",
+      "reconfigure_successful": "La modification est enregistrée.",
+      "cannot_connect": "La liste des caméras météo n'a pas pu être lue. Veuillez réessayer plus tard."
+    }
+  },
+  "selector": {
+    "view": {
+      "options": {
+        "image": "Image ordinaire",
+        "panorama": "Panorama",
+        "panorama_360": "Panorama à 360°"
+      }
+    }
+  },
+  "exceptions": {
+    "list_unreachable": {
+      "message": "La liste des caméras météo est illisible : {error}"
+    },
+    "camera_unreachable": {
+      "message": "L'image est illisible : {error}"
+    }
+  },
+  "issues": {
+    "station_gone": {
+      "title": "La caméra météo {station} n'existe plus",
+      "description": "MétéoSuisse ne répertorie plus la caméra météo {station}. Si elle ne revient pas, ouvrez Paramètres → Appareils et services → Swiss Webcams, choisissez Reconfigurer et retirez-la de la sélection. L'avis disparaît de lui-même si la caméra revient."
+    }
+  }
+}

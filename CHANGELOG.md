@@ -1,0 +1,10 @@
+# Changelog
+
+## 1.0.0 — 2026-12-28
+
+First public version.
+
+- **The weather cameras of MeteoSwiss**: 36 panorama cameras all over Switzerland, picked from a list with the nearest first. A new picture every ten minutes.
+- **Webcams of your own**: any webcam that offers its current picture under a fixed address, with the refresh interval and the source you enter.
+- **A dashboard card** for panoramas to drag, with full screen, and a dashboard strategy with one card per webcam.
+- A picture is only read when somebody looks at it.
