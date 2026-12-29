@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.2 — 2026-12-30
+
+- Swiss Webcams is now in the default catalog of the Home Assistant Marketplace: search for it there, no custom repository needed. The README says so. The integration itself is unchanged.
+
 ## 1.0.1 — 2026-12-28
 
 - The two logos have the size Home Assistant asks for (256 pixels high). Nothing else changes.

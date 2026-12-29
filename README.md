@@ -2,6 +2,7 @@
 
 # Swiss Webcams
 
+[![marketplace_badge](https://img.shields.io/badge/Marketplace-Default-41BDF5.svg)](https://hacs.xyz/docs/marketplace/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://github.com/prusuino/ha_swiss_webcams/blob/main/LICENSE)
 [![Release](https://img.shields.io/github/v/release/prusuino/ha_swiss_webcams)](https://github.com/prusuino/ha_swiss_webcams/releases)
 [![Validate](https://github.com/prusuino/ha_swiss_webcams/actions/workflows/validate.yml/badge.svg)](https://github.com/prusuino/ha_swiss_webcams/actions/workflows/validate.yml)
@@ -27,6 +28,8 @@ Is there fog in the valley and sun on the pass? Is it snowing up there already? 
 
 *Pictures: Source: MeteoSwiss*
 
+[![Open in Marketplace](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=prusuino&repository=ha_swiss_webcams&category=integration)
+
 ## Background
 
 MeteoSwiss runs a network of about 35 cameras along the main flight paths of Switzerland, set up to watch the weather over valleys and passes. It publishes the list of these cameras, with a link to the current picture of each, as [open data of the Swiss Confederation](https://opendata.swiss/en/dataset/wetterkameras). This integration reads that list.
@@ -48,10 +51,15 @@ The time printed into the pictures of MeteoSwiss is UTC, one hour behind Swiss t
 
 ## Installation
 
-### Home Assistant Marketplace
+### Home Assistant Marketplace (recommended)
 
-1. Open **Settings → Marketplace** (Home Assistant 2026.11 or newer; on older versions open **HACS**), open the menu (⋮) → **Custom repositories**, add `https://github.com/prusuino/ha_swiss_webcams` as an *Integration* and download **Swiss Webcams**.
+1. Open **Settings → Marketplace** (Home Assistant 2026.11 or newer; on older versions open **HACS**), search for **"Swiss Webcams"** and download it — or use the button, which opens the integration directly in your Marketplace:
+
+   [![Open in Marketplace](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=prusuino&repository=ha_swiss_webcams&category=integration)
+
 2. Restart Home Assistant.
+
+The integration is listed in the Marketplace default catalog, so no custom repository is needed.
 
 ### Manual
 
