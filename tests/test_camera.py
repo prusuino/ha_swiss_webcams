@@ -1,6 +1,7 @@
 """The entities, the notices and the diagnostics."""
 from __future__ import annotations
 
+import asyncio
 import json
 from datetime import timedelta
 from unittest.mock import patch
@@ -184,3 +185,63 @@ async def test_diagnostics_keep_the_address_at_home(hass, web) -> None:
     data = await async_get_config_entry_diagnostics(hass, weather)
     assert data["list"] == {"read": True, "cameras": ["AAA", "BBB", "CCC"]}
     assert [camera["station_id"] for camera in data["cameras"]] == ["AAA"]
+
+
+async def test_a_slow_picture_is_not_started_again_by_every_request(hass, web) -> None:
+    """The download takes longer than Home Assistant waits for a picture."""
+    await setup(hass, weather_entry("AAA"))
+    release = asyncio.Event()
+    fetch = api.Picture._async_fetch
+
+    async def slow(self: api.Picture) -> bool:
+        await release.wait()
+        return await fetch(self)
+
+    with patch.object(api.Picture, "_async_fetch", slow):
+        for _ in range(3):  # the card asks again and again
+            with pytest.raises(HomeAssistantError):
+                await async_get_image(hass, "camera.near", timeout=0.01)
+        assert hass.states.get("camera.near").state != "unavailable"
+        release.set()
+        await hass.async_block_till_done(wait_background_tasks=True)
+    assert requests(web, NEAR) == 1
+    assert (await async_get_image(hass, "camera.near")).content == JPEG
+    assert requests(web, NEAR) == 1
+
+
+async def test_a_slow_picture_that_never_arrives_makes_the_camera_unavailable(hass, web, caplog) -> None:
+    await setup(hass, weather_entry("AAA"))
+    release = asyncio.Event()
+
+    async def slow(self: api.Picture) -> bool:
+        await release.wait()
+        raise api.WebcamError("timeout")
+
+    with patch.object(api.Picture, "_async_fetch", slow):
+        with pytest.raises(HomeAssistantError):
+            await async_get_image(hass, "camera.near", timeout=0.01)
+        release.set()
+        await hass.async_block_till_done(wait_background_tasks=True)
+    assert hass.states.get("camera.near").state == "unavailable"
+    assert caplog.text.count("cannot be read: timeout") == 1
+
+
+async def test_an_unloaded_entry_leaves_no_download_behind(hass, web) -> None:
+    entry = await setup(hass, weather_entry("AAA"))
+    release = asyncio.Event()
+    cancelled: list[int] = []
+
+    async def slow(self: api.Picture) -> bool:
+        try:
+            await release.wait()
+        except asyncio.CancelledError:
+            cancelled.append(1)
+            raise
+        return True
+
+    with patch.object(api.Picture, "_async_fetch", slow):
+        with pytest.raises(HomeAssistantError):
+            await async_get_image(hass, "camera.near", timeout=0.01)
+        assert await hass.config_entries.async_unload(entry.entry_id)
+        await hass.async_block_till_done(wait_background_tasks=True)
+    assert cancelled == [1]

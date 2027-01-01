@@ -1,7 +1,9 @@
 """One camera entity per webcam."""
 from __future__ import annotations
 
+import asyncio
 import logging
+from collections.abc import Coroutine
 from datetime import timedelta
 from typing import Any
 
@@ -75,6 +77,8 @@ class WebcamEntity(Camera):
         self._picture = picture
         self._view = view
         self._failed = False
+        # The picture time the state was last written with.
+        self._shown = picture.taken
         self.content_type = picture.content_type
 
     @property
@@ -88,15 +92,43 @@ class WebcamEntity(Camera):
         taken = self._picture.taken
         return {"view": self._view, "picture_time": taken.isoformat() if taken else None}
 
+    async def async_added_to_hass(self) -> None:
+        """Let the downloads end with the entry and report back here."""
+        await super().async_added_to_hass()
+        entry = self.platform.config_entry
+        assert entry is not None
+
+        def create_task(download: Coroutine[Any, Any, None]) -> asyncio.Task[None]:
+            return entry.async_create_background_task(self.hass, download, "swiss_webcams picture")
+
+        self._picture.create_task = create_task
+        self._picture.on_read = self._picture_read
+
+    async def async_will_remove_from_hass(self) -> None:
+        """No word from a download that ends after the entity is gone."""
+        self._picture.on_read = None
+        await super().async_will_remove_from_hass()
+
     async def async_camera_image(self, width: int | None = None, height: int | None = None) -> bytes | None:
-        """The current picture; Home Assistant scales it if a size is asked for."""
-        before = (self._failed, self._picture.taken)
+        """The current picture; Home Assistant scales it if a size is asked for.
+
+        Home Assistant gives up a request after about ten seconds. The
+        download goes on in the background (see Picture) and _picture_read
+        takes its outcome, so a slow picture is there for the next request.
+        """
         content = await self._picture.async_get()
+        self._picture_read()
+        return None if self._failed else content
+
+    @callback
+    def _picture_read(self) -> None:
+        """Take over the outcome of the last download."""
+        before = (self._failed, self._shown)
         self.content_type = self._picture.content_type
         self._note(self._picture.error)
-        if before != (self._failed, self._picture.taken):
+        self._shown = self._picture.taken
+        if before != (self._failed, self._shown):
             self.async_write_ha_state()
-        return None if self._failed else content
 
     @callback
     def _note(self, error: Exception | None) -> None:

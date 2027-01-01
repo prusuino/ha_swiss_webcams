@@ -8,7 +8,7 @@ from __future__ import annotations
 import asyncio
 import math
 import re
-from collections.abc import Mapping
+from collections.abc import Callable, Coroutine, Mapping
 from dataclasses import dataclass
 from datetime import datetime
 from email.utils import parsedate_to_datetime
@@ -162,6 +162,12 @@ class Picture:
     A picture is kept until the next one can be there, so any number of
     dashboards costs one request per new picture. When the server says that
     nothing has changed, nothing is transferred.
+
+    The download runs in a task of its own, one per camera. A request that
+    is given up (Home Assistant waits about ten seconds for a picture, the
+    download may take longer) does not stop it: the picture is there for the
+    next request, and requests that come in meanwhile wait for the same
+    download and never start a second one.
     """
 
     def __init__(self, session: aiohttp.ClientSession, url: str, interval_s: int) -> None:
@@ -175,7 +181,12 @@ class Picture:
         self._modified: str | None = None
         self._next = 0.0  # monotonic; no request before that
         self._seen = 0.0  # monotonic; when somebody looked last
-        self._lock = asyncio.Lock()
+        self._download: asyncio.Task[None] | None = None
+        # How the download task is started; whoever owns the picture can make
+        # it a task that ends with the owner.
+        self.create_task: Callable[[Coroutine[Any, Any, None]], asyncio.Task[None]] = asyncio.create_task
+        # Called after every download, also when no request waited for it.
+        self.on_read: Callable[[], None] | None = None
 
     def set_url(self, url: str) -> None:
         """Use another address from now on."""
@@ -186,10 +197,22 @@ class Picture:
 
     async def async_get(self) -> bytes | None:
         """The current picture; the last one when the request fails."""
-        async with self._lock:
-            self._seen = monotonic()
+        self._seen = monotonic()
+        download = self._download
+        if download is None:
             if monotonic() < self._next:
                 return self.content
+            download = self.create_task(self._async_download())
+            # A task that starts eagerly may already be through.
+            if not download.done():
+                self._download = download
+        # Shielded: when the caller is cancelled, the download goes on.
+        await asyncio.shield(download)
+        return self.content
+
+    async def _async_download(self) -> None:
+        """Read the picture and note the outcome; runs once at a time."""
+        try:
             try:
                 changed = await self._async_fetch()
             except WebcamError as err:
@@ -198,7 +221,10 @@ class Picture:
             else:
                 self.error = None
                 self._next = monotonic() + self._wait(changed)
-            return self.content
+        finally:
+            self._download = None
+        if self.on_read is not None:
+            self.on_read()
 
     async def async_check(self) -> None:
         """Is there a picture? Reads only its beginning."""

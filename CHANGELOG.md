@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.3 — 2027-01-01
+
+- **Fixed: a slow picture never arrived.** A download that took longer than Home Assistant waits for a camera picture was broken off and started anew with every request, so the card stayed empty. The download now runs to its end and the picture is there at the next request; a camera whose picture cannot be fetched in time becomes unavailable.
+
 ## 1.0.2 — 2026-12-30
 
 - Swiss Webcams is now in the default catalog of the Home Assistant Marketplace: search for it there, no custom repository needed. The README says so. The integration itself is unchanged.

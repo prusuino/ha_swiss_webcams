@@ -1,6 +1,7 @@
 """Reading the list and the pictures."""
 from __future__ import annotations
 
+import asyncio
 from datetime import UTC, datetime, timedelta
 from email.utils import format_datetime
 from unittest.mock import patch
@@ -170,3 +171,79 @@ async def test_the_list_cannot_be_read(hass, web) -> None:
         await api.async_fetch_directory(async_get_clientsession(hass))
     serve_directory(web, directory("BBB"))
     assert list(await api.async_fetch_directory(async_get_clientsession(hass))) == ["BBB"]
+
+
+def _slow(picture: Picture) -> tuple[asyncio.Event, list[int]]:
+    """Let the download of this picture wait until the event is set."""
+    release = asyncio.Event()
+    started: list[int] = []
+    fetch = picture._async_fetch
+
+    async def slow() -> bool:
+        started.append(1)
+        await release.wait()
+        return await fetch()
+
+    picture._async_fetch = slow  # type: ignore[method-assign]
+    return release, started
+
+
+async def _until(condition) -> None:
+    async with asyncio.timeout(5):
+        while not condition():
+            await asyncio.sleep(0)
+
+
+async def test_a_request_that_is_given_up_does_not_stop_the_download(hass, web) -> None:
+    """Home Assistant cancels a picture request after about ten seconds."""
+    picture = Picture(async_get_clientsession(hass), URL, 600)
+    release, started = _slow(picture)
+    first = asyncio.create_task(picture.async_get())
+    await _until(lambda: started)
+    first.cancel()
+    with pytest.raises(asyncio.CancelledError):
+        await first
+    # The next refresh of the card joins the download that is still running.
+    second = asyncio.create_task(picture.async_get())
+    third = asyncio.create_task(picture.async_get())
+    await asyncio.sleep(0)
+    assert len(started) == 1
+    release.set()
+    assert await second == JPEG and await third == JPEG
+    assert await picture.async_get() == JPEG
+    assert len(started) == 1 and requests(web, URL) == 1 and picture.error is None
+
+
+async def test_a_slow_picture_arrives_although_nobody_waited_for_it(hass, web) -> None:
+    picture = Picture(async_get_clientsession(hass), URL, 600)
+    release, started = _slow(picture)
+    done: list[int] = []
+    picture.on_read = lambda: done.append(1)
+    request = asyncio.create_task(picture.async_get())
+    await _until(lambda: started)
+    request.cancel()
+    with pytest.raises(asyncio.CancelledError):
+        await request
+    assert picture.content is None
+    release.set()
+    await _until(lambda: done)
+    assert picture.content == JPEG and picture.error is None and done == [1]
+    assert await picture.async_get() == JPEG and requests(web, URL) == 1
+
+
+async def test_a_download_that_times_out_is_a_failure_even_if_nobody_waited(hass, web) -> None:
+    replace(web, URL, exc=TimeoutError())
+    picture = Picture(async_get_clientsession(hass), URL, 600)
+    release, started = _slow(picture)
+    done: list[int] = []
+    picture.on_read = lambda: done.append(1)
+    request = asyncio.create_task(picture.async_get())
+    await _until(lambda: started)
+    request.cancel()
+    with pytest.raises(asyncio.CancelledError):
+        await request
+    release.set()
+    await _until(lambda: done)
+    assert isinstance(picture.error, WebcamError) and str(picture.error) == "timeout"
+    # Not asked again before the shortest interval is over.
+    assert await picture.async_get() is None and len(started) == 1
